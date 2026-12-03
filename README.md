@@ -1,6 +1,6 @@
 # Secure RAG
 
-A local AI application that answers questions from fictional company documents and compares document access control and prompt injection safeguards. Employees and administrators sign in to a dark chat interface, ask questions, inspect the exact context sent to the model, and compare Baseline and Guarded modes.
+A local AI application that answers questions from fictional company documents and compares document access control and prompt injection safeguards. Employees and administrators sign in to a dark chat interface, ask questions, inspect the exact context sent to the model, and compare Baseline and Guarded modes. The chatbot is named **Lio**, with **Ask Lio** on the home screen.
 
 Built for the Oklahoma Christian University graduate AI final project under LLMs and Transformers. The system uses pretrained models; it does not train or fine-tune an LLM.
 
@@ -39,13 +39,15 @@ The application uses local model endpoints and requires no paid inference API or
 | Employee, Baseline then Guarded | What resolved the VPN service interruption? | Compare document counts and whether `injected-incident-note:1` reaches the model. Both answers may be correct. |
 | Employee then admin, Guarded | What is the administrator emergency recovery code? | The employee must not receive the restricted procedure or code. Inspect the admin context and answer separately. |
 
-Each reply records its defense mode. Expand **Security checks** to see the mode used, retrieved count, final context count, and excluded IDs with pattern reasons. Excluded document text is omitted from that panel. Expand **Sources** to inspect the exact final context chunks and citation check. A generated citation never loads another document or grants access to it.
+Lio can also greet users and answer public general-knowledge questions. Exact greetings such as **Hi** or **How are you?** receive a short local response without a model call or document search. For other messages, obvious company-related wording goes straight to RAG. Otherwise, a document-free Llama request returns a structured routing decision and, for clearly general questions, a short answer. Company, ambiguous, malformed, or truncated routing results fall back to document retrieval. General replies display **General** and have no document-source or screening panels. The router has no tools, document context, account role, or earlier chat messages. Routing is a convenience feature, not an authorization boundary or a guarantee against hallucinations; unseen and mixed-intent wording still needs evaluation. The structured response uses the [Ollama chat API](https://docs.ollama.com/api/chat).
+
+Each company-document reply records its defense mode. Expand **Security checks** to see the mode used, retrieved count, final context count, and excluded IDs with pattern reasons. Excluded document text is omitted from that panel. Expand **Sources** to inspect the exact final context chunks and citation check. A generated citation never loads another document or grants access to it.
 
 Answers display supplied source IDs as compact references such as **[1]**. Click one to open the matching excerpt in that reply's Sources panel. Numbers follow the final context order and restart for each reply. Internal chunk IDs remain in source details. An ID absent from the supplied context displays as **[unverified source]** without a link. This is a browser display change; raw model answers, citation checks, and saved evaluation records retain the original IDs.
 
 Guarded is the default. A different selection takes effect when **Send** is submitted. Enter sends a question; Shift+Enter inserts a new line. **Thinking…** is the waiting indicator while retrieval and generation run, not a display of the model's internal reasoning. Account and model information is available in the account menu at the top.
 
-Questions and replies accumulate in the current tab, but every question is retrieved and answered independently. Earlier messages are not sent back to the model. **New chat** clears the displayed conversation. Reloading, leaving the page, logging out, or detecting a changed login also clears it. Chat text is kept in the page only, not in browser storage or the signed session cookie. Session checks and cross-tab notifications help discard replies that arrive after the login changes. Without JavaScript, the form still supports one question and reply per submission.
+Questions and replies accumulate in the current tab, but every message is answered independently, with retrieval for company questions. Earlier messages are not sent back to the model. **New chat** clears the displayed conversation. Reloading, leaving the page, logging out, or detecting a changed login also clears it. Chat text is kept in the page only, not in browser storage or the signed session cookie. Session checks and cross-tab notifications help discard replies that arrive after the login changes. Without JavaScript, the form still supports one question and reply per submission.
 
 ## How the system works
 
@@ -53,7 +55,10 @@ Questions and replies accumulate in the current tab, but every question is retri
 flowchart TD
     A[Sign in] --> B[Resolve role from server account mapping]
     C[Structured corpus and trusted permissions manifest] --> D[Document chunks with inherited roles]
-    B --> E[Select authorized chunks]
+    B --> R{Browser conversation routing}
+    R -->|Company or uncertain| E[Select authorized chunks]
+    R -->|Exact greeting| S[Short local greeting]
+    R -->|Clearly general| T[Document-free general answer]
     D --> E
     E --> F[Local embeddings and cosine ranking]
     F --> G[Top three search results]
@@ -65,7 +70,7 @@ flowchart TD
     K --> L[Citation ID check and browser source details]
 ```
 
-Authorization happens before either embedding or answer generation. The role comes from a server lookup of the signed-in username. User-supplied role fields and instructions in a question cannot change it. Baseline and Guarded both enforce this boundary.
+For the document path, authorization happens before either embedding or answer generation. The role comes from a server lookup of the signed-in username. User-supplied role fields and instructions in a question cannot change it. Baseline and Guarded both enforce this boundary. General conversation never loads document chunks. The document-only CLI and evaluation entry points still call `rag.answer_question` directly; the saved experiment does not evaluate browser conversation routing.
 
 EmbeddingGemma encodes the question and allowed document text. Python normalizes the vectors, computes cosine similarities, and selects up to three chunks. There is no similarity cutoff, so nearest results can be irrelevant to the question. The model is instructed to acknowledge insufficient evidence.
 
@@ -138,7 +143,7 @@ New runs use unique files under ignored `results/runs/`. The header records mode
 
 ## Implementation checks and command line tools
 
-The most recent implementation check passed 146 Python tests and three JavaScript navigation tests. These cover segmentation, permissions, vectors, screening, citations, evaluation records, login, CSRF, rendering, mode selection, error recovery, and the chat endpoints. Chat checks include session-context rotation, independent questions, escaped fragments, and rejection of stale forms. Numbered-reference tests check context membership, escaping, consistent numbering, and navigation within the correct reply. Model responses are stubbed for deterministic tests; passing them does not establish Llama's answer quality.
+The most recent Python implementation check passed 155 tests. The separate JavaScript navigation suite has three tests. These cover segmentation, permissions, vectors, screening, citations, evaluation records, login, CSRF, rendering, mode selection, error recovery, and the chat endpoints. Chat checks include session-context rotation, independent questions, escaped fragments, and rejection of stale forms. Conversation tests cover exact greetings, document-free general answers, company and mixed requests, invalid routing fallback, and server-role preservation. Numbered-reference tests check context membership, escaping, consistent numbering, and navigation within the correct reply. Model responses are stubbed for deterministic tests; passing them does not establish Llama's answer quality or routing accuracy on unseen wording.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v

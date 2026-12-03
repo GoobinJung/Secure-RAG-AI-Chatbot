@@ -109,6 +109,8 @@
     setBusy(true);
     const ticket = ++generation;
     const pending = pendingMessage(text);
+    question.value = "";
+    let completed = false;
     controller = new AbortController();
     try {
       if (!await checkSession()) {
@@ -143,7 +145,7 @@
       const template = document.createElement("template");
       template.innerHTML = reply.html;
       pending.replaceWith(template.content);
-      if (reply.ok) question.value = "";
+      completed = reply.ok === true;
       thread.scrollTop = thread.scrollHeight;
     } catch (failure) {
       pending.remove();
@@ -152,6 +154,7 @@
       }
     } finally {
       if (ticket === generation && active) {
+        if (!completed) question.value = text;
         setBusy(false);
         empty.hidden = messages.childElementCount !== 0;
         question.focus();

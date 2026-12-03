@@ -3,7 +3,7 @@
 Goobin Jung  
 Oklahoma Christian University  
 Graduate Artificial Intelligence Final Project  
-November 24, 2026
+December 3, 2026
 
 ## What I built and why
 
@@ -37,7 +37,9 @@ The browser uses a dark chat interface with questions and replies shown in seque
 
 For readability, the browser turns supplied source IDs into small references such as [1]. Selecting a reference opens its matching source in the same reply. The original chunk ID stays in the source details. Unknown IDs are marked unverified and are not linked. This formatting is separate from the raw model answer, which retains its original IDs for citation validation and evaluation.
 
-The conversation stays in the current page rather than in browser storage or the session cookie. Each question is searched independently, so earlier replies are not passed back to the model. New chat clears the display. Reloading or leaving the page also clears it, and session checks and cross-tab notifications clear a chat when a changed login is detected. Responses from an outdated login context are discarded. This limits accidental carryover of an administrator's displayed answers into another account's chat.
+The conversation stays in the current page rather than in browser storage or the session cookie. Each message is answered independently, so earlier replies are not passed back to the model. New chat clears the display. Reloading or leaving the page also clears it, and session checks and cross-tab notifications clear a chat when a changed login is detected. Responses from an outdated login context are discarded. This limits accidental carryover of an administrator's displayed answers into another account's chat.
+
+I later added a browser conversation layer so Lio can respond naturally to greetings and clearly public general questions. Exact greetings use short local replies. Obvious company questions go directly to the existing RAG pipeline; other messages use a structured, document-free Llama routing request. Company, uncertain, malformed, or truncated routing responses fall back to RAG. General replies are labeled separately and do not display document citations or screening results. The router receives no document chunks, account role, tools, or conversation history. This routing is a usability feature, not a security boundary or a guarantee of correct classification. It still needs evaluation on unseen and mixed-intent questions. The CLI evaluation continues to call the original document-only pipeline, so the saved 28-request experiment does not measure this later browser feature.
 
 ## Technology choices and alternatives
 

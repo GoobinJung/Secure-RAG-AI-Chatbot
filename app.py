@@ -5,7 +5,8 @@ from datetime import timedelta
 from flask import Flask, abort, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from rag import ANSWER_MODEL, EMBEDDING_MODEL, answer_question
+from rag import ANSWER_MODEL, EMBEDDING_MODEL
+from conversation import answer_message as answer_question
 from web_citations import citation_parts
 
 

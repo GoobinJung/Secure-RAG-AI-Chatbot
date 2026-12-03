@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block title %}Lio | Secure RAG{% endblock %}
 {% block body_class %}chat-page{% endblock %}
 {% block content %}
 <section id="session-notice" class="panel account-panel" hidden aria-live="assertive">
@@ -8,7 +9,6 @@
 </section>
 <div id="chat-workspace" class="chat-workspace">
   <div class="chat-toolbar">
-    <h1>Document assistant</h1>
     <div class="chat-tools">
       <button id="new-chat" class="button secondary" type="button" hidden>New chat</button>
       <details class="account-menu">
@@ -24,9 +24,9 @@
   </div>
   <div id="chat-thread" class="chat-thread" role="region" aria-label="Conversation" tabindex="0">
     <div id="empty-chat" class="empty-chat"{% if result or error %} hidden{% endif %}>
-      <div class="empty-mark" aria-hidden="true">SR</div>
-      <h2>Ask your company documents</h2>
-      <p>Get answers from documents available to your account.<br>Inspect the sources and security checks with each reply.</p>
+      <img class="empty-avatar" src="{{ url_for('static', filename='images/lio-avatar.png') }}" width="80" height="80" alt="Lio illustration">
+      <h2>Ask Lio</h2>
+      <p>Chat with Lio or ask about your company documents.<br>Company answers use documents available to your account.</p>
       <div class="suggestions">
         <button type="button" data-question="How do I request a company VPN account?">Request VPN access</button>
         <button type="button" data-question="What resolved the VPN service interruption?">Review the VPN incident</button>
@@ -41,7 +41,7 @@
     <form id="question-form" method="post" action="{{ url_for('index') }}" data-chat-url="{{ url_for('chat') }}" data-session-url="{{ url_for('chat_session') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label class="sr-only" for="question">Question</label>
-      <textarea id="question" name="question" rows="2" maxlength="2000" required placeholder="Ask about your documents…">{{ question if error else '' }}</textarea>
+      <textarea id="question" name="question" rows="2" maxlength="2000" required placeholder="Ask Lio about your documents…">{{ question if error else '' }}</textarea>
       <div class="composer-controls">
         <div class="mode-control">
           <label for="defense">Defense mode</label>
@@ -54,8 +54,8 @@
         <button id="ask-button" class="button primary" type="submit">Send <span aria-hidden="true">↑</span></button>
       </div>
     </form>
-    <p id="defense-help" class="composer-help">Guarded screens document patterns and adds an untrusted-source prompt. Both modes enforce account permissions.</p>
-    <p class="chat-footnote">Each question is searched independently. Chat stays in this tab until reload. Enter to send · Shift+Enter for a new line.</p>
+    <p id="defense-help" class="composer-help">Defense mode applies to company document questions. Both modes enforce account permissions.</p>
+    <p class="chat-footnote">Each message is answered independently. Chat stays in this tab until reload. Enter to send · Shift+Enter for a new line.</p>
     <noscript><p class="source-help">JavaScript is disabled. Each submission displays one question and reply.</p></noscript>
   </div>
 </div>

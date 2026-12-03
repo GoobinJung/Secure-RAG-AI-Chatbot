@@ -4,9 +4,13 @@
     <div class="question-text">{{ question }}</div>
   </div>
   <div class="assistant-message">
-    <div class="assistant-heading"><span class="message-label">Secure RAG</span><span class="mode-tag">{{ 'Guarded' if defense == 'guarded' else 'Baseline' }}</span></div>
+    <div class="assistant-heading"><span class="message-label">Lio</span><span class="mode-tag">{{ 'General' if result and result.response_type == 'general' else ('Guarded' if defense == 'guarded' else 'Baseline') }}</span></div>
     {% if error %}
     <p class="error" role="alert">{{ error }}</p>
+    {% else %}
+    {% if result.response_type == 'general' %}
+    <div class="answer-text">{{ result.answer }}</div>
+    <p class="source-help">General conversation · Company documents were not searched.</p>
     {% else %}
     <div class="answer-text">{% for part in result.answer | citation_parts(result.chunks) %}{% if part.number is defined %}<button type="button" class="citation-ref" data-source-number="{{ part.number }}" aria-label="Show source {{ part.number }}">[{{ part.number }}]</button>{% else %}{{ part.text }}{% endif %}{% endfor %}</div>
     <details class="answer-details">
@@ -64,6 +68,7 @@
         {% endfor %}
       </section>
     </details>
+    {% endif %}
     {% endif %}
   </div>
 </article>
