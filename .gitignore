@@ -4,3 +4,11 @@ __pycache__/
 .env
 build/
 results/runs/
+
+# Keep local presentation and submission materials out of Git.
+/presentation/
+/submission/
+*.pptx
+*.ppt
+*.docx
+*.pdf

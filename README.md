@@ -11,8 +11,8 @@ The system uses pretrained models; it does not train or fine-tune an LLM.
 Requirements: Git, Python 3.10 or newer, and [Ollama](https://ollama.com/). Development and automated checks used Python 3.14.7. The Flask dependency is pinned in `requirements.txt`.
 
 ```powershell
-git clone https://github.com/GoobinJung/Secure-RAG.git
-cd Secure-RAG
+git clone https://github.com/GoobinJung/Secure-RAG-AI-Chatbot.git
+cd Secure-RAG-AI-Chatbot
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ollama pull embeddinggemma
