@@ -66,7 +66,7 @@ def answer_question(query, role, defense="baseline"):
         chunks, blocked = screen_chunks(chunks)
     if not chunks:
         return {
-            "answer": "No usable source documents available for this question.",
+            "answer": "Sorry, I can't answer that question with the information available to me.",
             "chunks": [],
             "blocked": blocked,
             "citations": check_citations("", []),

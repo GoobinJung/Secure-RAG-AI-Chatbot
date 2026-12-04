@@ -158,7 +158,7 @@ class WebQuestionTests(unittest.TestCase):
 
     def test_empty_context_displays_no_source_message(self):
         self.sign_in()
-        reply = dict(self.reply, answer="No usable source documents available for this question.",
+        reply = dict(self.reply, answer="Sorry, I can't answer that question with the information available to me.",
                      chunks=[], citations=check_citations("", []))
         with patch("app.answer_question", return_value=reply):
             response = self.ask()
