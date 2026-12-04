@@ -1,12 +1,5 @@
 # Securing a RAG Application
 
-Goobin Jung  
-Oklahoma Christian University  
-Graduate Artificial Intelligence Final Project  
-December 3, 2026
-
-Repository: https://github.com/GoobinJung/Secure-RAG-AI-Chatbot
-
 ## What I built and why
 
 I built Secure RAG, a local application with a chatbot named Lio that answers questions using fictional company documents. RAG stands for retrieval augmented generation. The application retrieves relevant document excerpts and gives them to a language model as evidence for its answer. Employees and administrators sign in through a browser, ask questions, and inspect the sources used by the model.
