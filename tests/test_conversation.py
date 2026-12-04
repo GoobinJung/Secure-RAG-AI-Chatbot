@@ -117,7 +117,8 @@ class ConversationWebTests(unittest.TestCase):
         html = response.json["html"]
         self.assertIn("ready to help", html)
         self.assertIn(">General</span>", html)
-        self.assertIn("Company documents were not searched", html)
+        self.assertNotIn("General conversation", html)
+        self.assertNotIn("Company documents were not searched", html)
         for absent in ("Security checks", "data-source-panel", "Citation check:", ">Guarded</span>"):
             self.assertNotIn(absent, html)
         model.assert_not_called()
