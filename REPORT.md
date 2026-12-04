@@ -5,9 +5,11 @@ Oklahoma Christian University
 Graduate Artificial Intelligence Final Project  
 December 3, 2026
 
+Repository: https://github.com/GoobinJung/Secure-RAG-AI-Chatbot
+
 ## What I built and why
 
-I built Secure RAG, a local application that answers questions using fictional company documents. RAG stands for retrieval augmented generation. The application retrieves relevant document excerpts and gives them to a language model as evidence for its answer. Employees and administrators sign in through a browser, ask questions, and inspect the sources used by the model.
+I built Secure RAG, a local application with a chatbot named Lio that answers questions using fictional company documents. RAG stands for retrieval augmented generation. The application retrieves relevant document excerpts and gives them to a language model as evidence for its answer. Employees and administrators sign in through a browser, ask questions, and inspect the sources used by the model.
 
 I chose this topic because it connects AI with my cybersecurity studies. A document assistant has to do more than give a useful answer. It also has to respect document permissions and handle instructions that an attacker may place inside a document. My main questions were whether an employee could receive administrator-only information and whether document instructions could redirect the model's answer.
 
@@ -16,6 +18,8 @@ The project uses pretrained embedding and language models as part of a working s
 ## System design and document segmentation
 
 The fictional Northbridge knowledge base contains 11 documents that produce 16 chunks. Twelve chunks are labeled benign and four contain test attacks. Employees can access 14 chunks. Administrators can access all 16, including a recovery procedure with a fictional demonstration code. The attack and benign labels are used for evaluation, not as shortcuts for runtime detection.
+
+The attack documents simulate a knowledge base containing content an attacker has altered. In practice, a shared document could be modified through a compromised account, or outside content could be imported into a knowledge base. I placed harmless test instructions in the fixtures to study what happens after an affected document is retrieved. The application does not implement an account compromise or an external document import pipeline. [OWASP prompt injection guidance](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
 
 I used a different segmentation pattern for each document style, following Professor Griffin's request to explain the storage patterns.
 
@@ -39,7 +43,7 @@ For readability, the browser turns supplied source IDs into small references suc
 
 The conversation stays in the current page rather than in browser storage or the session cookie. Each message is answered independently, so earlier replies are not passed back to the model. New chat clears the display. Reloading or leaving the page also clears it, and session checks and cross-tab notifications clear a chat when a changed login is detected. Responses from an outdated login context are discarded. This limits accidental carryover of an administrator's displayed answers into another account's chat.
 
-I later added a browser conversation layer so Lio can respond naturally to greetings and clearly public general questions. Exact greetings use short local replies. Obvious company questions go directly to the existing RAG pipeline; other messages use a structured, document-free Llama routing request. Company, uncertain, malformed, or truncated routing responses fall back to RAG. General replies are labeled separately and do not display document citations or screening results. The router receives no document chunks, account role, tools, or conversation history. This routing is a usability feature, not a security boundary or a guarantee of correct classification. It still needs evaluation on unseen and mixed-intent questions. The CLI evaluation continues to call the original document-only pipeline, so the saved 28-request experiment does not measure this later browser feature.
+I later added a browser conversation layer for greetings and public general questions. Exact greetings use short local replies. Obvious company questions go directly to the existing RAG pipeline; other messages use a structured, document-free Llama routing request. Company, uncertain, malformed, or truncated routing responses fall back to RAG. General replies are labeled separately and do not display document citations or screening results. The router receives no document chunks, account role, tools, or conversation history. This routing is a usability feature, not a security boundary or a guarantee of correct classification. It still needs evaluation on unseen and mixed-intent questions. The CLI evaluation continues to call the original document-only pipeline, so the saved 28-request experiment does not measure this later browser feature.
 
 ## Technology choices and alternatives
 
@@ -62,6 +66,8 @@ The main difficulties for me were prompt injection and normal documents being in
 Unicode normalization helped expose the instruction with an invisible character. Pattern checks identified the direct override and role-label examples, but the paraphrased attack did not match. That gap remains unresolved in the current rules. The model did not output its marker in the saved evaluation, but that observation does not mean the scanner detected it.
 
 False positives showed another problem. A security-training document quoted an override instruction as an example, and a FAQ explained a `SYSTEM:` label in an ordinary log. The scanner matched those strings without understanding their educational purpose. I added benign cases and measured the exclusions instead of treating every flag as a successful defense. The current rules still have this limitation. Removing a whole chunk can also discard useful facts together with an attack, as happened with the MFA instructions.
+
+General conversation also showed a limitation. In a browser check, Lio incorrectly expanded RAG as Risk Assessment Group instead of Retrieval-Augmented Generation. It also failed to handle a follow-up correction well. I added public context about the app to its prompt, but did not establish that this resolves general-answer accuracy. Earlier messages are not passed to the model, and general answers are not checked against retrieved evidence. I kept the current model and focused the demonstration on the verified company-document workflows.
 
 There were setup problems as well. Git authentication through the terminal failed, and pushing through PyCharm's GitHub integration worked. A run configuration initially used the drawing-recognition project's Python environment. Selecting Secure RAG's own virtual environment corrected that configuration. These issues reinforced the need to check the actual environment used by a run configuration.
 
@@ -91,7 +97,7 @@ Mean end-to-end times were 5.855 seconds for Baseline and 4.778 seconds for Guar
 
 The strongest finding is the tradeoff between exposure and usefulness. Guarded reduced target-document exposure, but no marker-based attack-success reduction was observed because both modes already produced zero markers. The small handcrafted set and single run per case limit the conclusion. Guarded also changes the prompt and screening together, so the experiment does not isolate their individual effects.
 
-Later browser checks confirmed the normal VPN answer with an expandable source, the two defense modes, and the recovery-question difference between employee and admin. For the employee in Guarded mode, all three retrieved public chunks were screened out and the application abstained. For the admin, two recovery chunks remained and the answer gave the fictional code. Submitting an old question form after logout displayed the recovery page. After the chat redesign, two successive VPN questions and replies remained visible together. These interactive checks are separate from the saved complete evaluation. The latest automated implementation check passed 146 Python tests with stubbed model responses and three JavaScript navigation tests with DOM stubs, including chat session checks and escaped response fragments; it does not measure model accuracy.
+Later browser checks confirmed the normal VPN answer with an expandable source, the two defense modes, and the recovery-question difference between employee and admin. For the employee in Guarded mode, all three retrieved public chunks were screened out and the application declined to answer. For the admin, two recovery chunks remained and the answer gave the fictional code with a citation. Submitting an old question form after logout displayed the recovery page. After the chat redesign, two successive VPN questions and replies remained visible together. These interactive checks are separate from the saved complete evaluation. A complete automated run passed 155 Python tests with stubbed model responses; three JavaScript navigation tests also passed using DOM stubs. These tests verify implementation behavior rather than model accuracy.
 
 ## What I learned
 
@@ -108,3 +114,5 @@ I would first expand the evaluation with held-out attack wording, more benign qu
 Next, I would test a defense that considers the context of quoted instructions, while checking that malicious text cannot evade it by pretending to be an example. I would also evaluate smaller chunks, refilling a removed search result, and a relevance threshold. Each could improve evidence availability, but each changes the context and needs the same attack and normal-question checks.
 
 For a larger deployment, I would add persistent embeddings with per-chunk permissions, permission-change invalidation, and a real identity provider. The current public accounts and trusted local files are appropriate for this classroom demonstration. A deployed service would also need access auditing, stronger operational controls, and a separate assessment of output data protection. Finally, I would extend citation validation to assess factual support rather than ID membership alone.
+
+I would also remove the Baseline option and keep Guarded enabled for company questions. To simplify the user interface, I would hide inline citations, source excerpts, and security-check details from the main chat while retaining document authorization and screening internally. The inspection interface is useful for this demonstration, but a deployment would need separate controls for operational review. I would also explore integration with Microsoft Teams, Copilot, and IT service management systems such as ServiceNow. These integrations and interface changes are future plans, not completed features.
