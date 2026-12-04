@@ -153,9 +153,6 @@ textarea { resize: vertical; min-height: 140px; line-height: 1.6; }
 .empty-avatar { display: block; width: 80px; height: 80px; margin: 0 auto 20px; border: 1px solid var(--border); border-radius: 50%; object-fit: cover; }
 .empty-chat h2 { font-size: clamp(23px, 3.5vw, 30px); letter-spacing: -0.7px; margin: 0 0 12px; }
 .empty-chat p { font-size: 15px; line-height: 1.75; color: var(--muted); margin: 0 0 22px; }
-.suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.suggestions button { cursor: pointer; color: var(--text); background: var(--surface); padding: 10px 14px; border: 1px solid var(--border); border-radius: 9px; font: inherit; font-size: 13px; }
-.suggestions button:hover { border-color: var(--accent); background: var(--raised); }
 .chat-exchange { margin: 0 auto 32px; max-width: 810px; }
 .user-message { width: fit-content; max-width: 82%; margin: 0 0 22px auto; padding: 13px 18px; border-radius: 16px 16px 4px 16px; background: var(--user-bg); color: var(--user-text); }
 .message-label { font-size: 12px; font-weight: 650; color: var(--muted); margin: 0 0 5px; }
@@ -188,7 +185,7 @@ textarea { resize: vertical; min-height: 140px; line-height: 1.6; }
 .composer-help, .chat-footnote { color: var(--muted); font-size: 11px; text-align: center; line-height: 1.6; margin: 8px 8px 0; }
 .chat-footnote { margin-top: 3px; }
 #session-notice { margin-top: 60px; }
-summary:focus-visible, .suggestions button:focus-visible, .chat-thread:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+summary:focus-visible, .chat-thread:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 @media (max-width: 600px) {
   .chat-page .page { width: calc(100% - 24px); }
   .chat-page .site-header { padding: 10px 16px; }

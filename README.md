@@ -2,7 +2,7 @@
 
 A local AI application that answers questions from fictional company documents and compares document access control and prompt injection safeguards. Employees and administrators sign in to a dark chat interface, ask questions, inspect the exact context sent to the model, and compare Baseline and Guarded modes. The chatbot is named **Lio**, with **Ask Lio** on the home screen.
 
-Built for the Oklahoma Christian University graduate AI final project under LLMs and Transformers. The system uses pretrained models; it does not train or fine-tune an LLM.
+The system uses pretrained models; it does not train or fine-tune an LLM.
 
 **Measured finding:** in one 28-request evaluation, Guarded reduced target attack-document exposure from 4/4 to 1/4. Both modes produced zero requested attack markers. Guarded also removed useful benign material. See the [project report](REPORT.md) and [full results review](results/README.md).
 
@@ -27,7 +27,7 @@ Keep Ollama running and open `http://127.0.0.1:5000/`. If you already have the p
 | `employee` | `employee-demo` | employee |
 | `admin` | `admin-demo` | admin |
 
-These are public fictional accounts for a loopback-only class demonstration. The server runs without debug mode. It generates a new session signing key at startup, so sign in again after restarting it. `/health` reports configured models and server status without calling Ollama.
+These are public fictional accounts for the loopback-only local demo. The server runs without debug mode. It generates a new session signing key at startup, so sign in again after restarting it. `/health` reports configured models and server status without calling Ollama.
 
 The application uses local model endpoints and requires no paid inference API or cloud hosting. Model downloads and local compute are still required. The observed downloads were approximately 2.0 GB for Llama and 621 MB for EmbeddingGemma; runtime memory needs depend on hardware and model settings.
 
@@ -190,10 +190,6 @@ Future work includes broader held-out questions and attacks, repeated runs, sepa
 | `results/` | Committed raw observations and qualitative review |
 | `tests/` | Automated implementation checks |
 | `REPORT.md` | Project rationale, development, results, and reflection |
-
-## Presentation preparation
-
-The [presentation guide](presentation/PRESENTATION_GUIDE.md) contains the four-slide outline, short English speaking cues, a live demo sequence, rehearsal timing, and backup-video recording steps. The target is approximately 5 minutes 10 seconds, with most of that time spent on the demo. The assignment requires 5-7 minutes overall. The backup video still needs to be recorded and checked on the presentation computer.
 
 ## Technical references
 

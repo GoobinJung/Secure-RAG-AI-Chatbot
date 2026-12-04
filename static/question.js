@@ -175,14 +175,6 @@
       if (!busy && active) form.requestSubmit();
     }
   });
-  document.querySelectorAll("[data-question]").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (!busy && active) {
-        question.value = button.dataset.question;
-        question.focus();
-      }
-    });
-  });
   window.addEventListener("rag-session-change", invalidate);
   window.addEventListener("focus", () => { void checkSession(); });
   document.addEventListener("visibilitychange", () => {
