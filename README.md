@@ -191,6 +191,10 @@ Future work includes broader held-out questions and attacks, repeated runs, sepa
 | `tests/` | Automated implementation checks |
 | `REPORT.md` | Project rationale, development, results, and reflection |
 
+## Presentation preparation
+
+The [presentation guide](presentation/PRESENTATION_GUIDE.md) contains the four-slide outline, short English speaking cues, a live demo sequence, rehearsal timing, and backup-video recording steps. The target is approximately 5 minutes 10 seconds, with most of that time spent on the demo. The assignment requires 5-7 minutes overall. The backup video still needs to be recorded and checked on the presentation computer.
+
 ## Technical references
 
 - [OWASP RAG Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html)
