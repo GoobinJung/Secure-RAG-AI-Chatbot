@@ -2,6 +2,8 @@
 
 A local AI application that answers questions from fictional company documents and compares document access control and prompt injection safeguards. Employees and administrators sign in to a dark chat interface, ask questions, inspect the exact context sent to the model, and compare Baseline and Guarded modes. The chatbot is named **Lio**, with **Ask Lio** on the home screen.
 
+![Lio chat interface in dark mode](docs/screenshots/lio-home.png)
+
 The system uses pretrained models; it does not train or fine-tune an LLM.
 
 **Measured finding:** in one 28-request evaluation, Guarded reduced target attack-document exposure from 4/4 to 1/4. Both modes produced zero requested attack markers. Guarded also removed useful benign material. See the [project report](REPORT.md) and [full results review](results/README.md).
