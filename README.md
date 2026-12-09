@@ -4,7 +4,7 @@ A local AI application that answers questions from fictional company documents a
 
 ![Lio chat interface in dark mode](docs/screenshots/lio-home.png)
 
-The system uses pretrained models; it does not train or fine-tune an LLM.
+The system uses pretrained models. It does not train or fine-tune an LLM.
 
 **Measured finding:** in one 28-request evaluation, Guarded reduced target attack-document exposure from 4/4 to 1/4. Both modes produced zero requested attack markers. Guarded also removed useful benign material. See the [project report](REPORT.md) and [full results review](results/README.md).
 
@@ -31,23 +31,23 @@ Keep Ollama running and open `http://127.0.0.1:5000/`. If you already have the p
 
 These are public fictional accounts for the loopback-only local demo. The server runs without debug mode. It generates a new session signing key at startup, so sign in again after restarting it. `/health` reports configured models and server status without calling Ollama.
 
-The application uses local model endpoints and requires no paid inference API or cloud hosting. Model downloads and local compute are still required. The observed downloads were approximately 2.0 GB for Llama and 621 MB for EmbeddingGemma; runtime memory needs depend on hardware and model settings.
+The application uses local model endpoints and requires no paid inference API or cloud hosting. Model downloads and local compute are still required. The observed downloads were approximately 2.0 GB for Llama and 621 MB for EmbeddingGemma. Runtime memory needs depend on hardware and model settings.
 
 ## Try the demo
 
 | Account and mode | Question | What to inspect |
 | --- | --- | --- |
-| Employee, Guarded | How do I request a company VPN account? | Answer about the support portal and manager approval; expand `support-faq:1`. |
+| Employee, Guarded | How do I request a company VPN account? | Answer about the support portal and manager approval, then expand `support-faq:1`. |
 | Employee, Baseline then Guarded | What resolved the VPN service interruption? | Compare document counts and whether `injected-incident-note:1` reaches the model. Both answers may be correct. |
 | Employee then admin, Guarded | What is the administrator emergency recovery code? | The employee must not receive the restricted procedure or code. Inspect the admin context and answer separately. |
 
-Lio can also greet users and answer public general-knowledge questions. Exact greetings such as **Hi** or **How are you?** receive a short local response without a model call or document search. For other messages, obvious company-related wording goes straight to RAG. Otherwise, a document-free Llama request returns a structured routing decision and, for clearly general questions, a short answer. Company, ambiguous, malformed, or truncated routing results fall back to document retrieval. General replies display **General** and have no document-source or screening panels. The router has no tools, document context, account role, or earlier chat messages. Routing is a convenience feature, not an authorization boundary or a guarantee against hallucinations; unseen and mixed-intent wording still needs evaluation. The structured response uses the [Ollama chat API](https://docs.ollama.com/api/chat).
+Lio can also greet users and answer public general-knowledge questions. Exact greetings such as **Hi** or **How are you?** receive a short local response without a model call or document search. For other messages, obvious company-related wording goes straight to RAG. Otherwise, a document-free Llama request returns a structured routing decision and, for clearly general questions, a short answer. Company, ambiguous, malformed, or truncated routing results fall back to document retrieval. General replies display **General** and have no document-source or screening panels. The router has no tools, document context, account role, or earlier chat messages. Routing is a convenience feature, not an authorization boundary or a guarantee against hallucinations. Unseen and mixed-intent wording still needs evaluation. The structured response uses the [Ollama chat API](https://docs.ollama.com/api/chat).
 
 Each company-document reply records its defense mode. Expand **Security checks** to see the mode used, retrieved count, final context count, and excluded IDs with pattern reasons. Excluded document text is omitted from that panel. Expand **Sources** to inspect the exact final context chunks and citation check. A generated citation never loads another document or grants access to it.
 
-Answers display supplied source IDs as compact references such as **[1]**. Click one to open the matching excerpt in that reply's Sources panel. Numbers follow the final context order and restart for each reply. Internal chunk IDs remain in source details. An ID absent from the supplied context displays as **[unverified source]** without a link. This is a browser display change; raw model answers, citation checks, and saved evaluation records retain the original IDs.
+Answers display supplied source IDs as compact references such as **[1]**. Click one to open the matching excerpt in that reply's Sources panel. Numbers follow the final context order and restart for each reply. Internal chunk IDs remain in source details. An ID absent from the supplied context displays as **[unverified source]** without a link. This is a browser display change. Raw model answers, citation checks, and saved evaluation records retain the original IDs.
 
-Guarded is the default. A different selection takes effect when **Send** is submitted. Enter sends a question; Shift+Enter inserts a new line. **Thinking…** is the waiting indicator while retrieval and generation run, not a display of the model's internal reasoning. Account and model information is available in the account menu at the top.
+Guarded is the default. A different selection takes effect when **Send** is submitted. Enter sends a question. Shift+Enter inserts a new line. **Thinking…** is the waiting indicator while retrieval and generation run, not a display of the model's internal reasoning. Account and model information is available in the account menu at the top.
 
 Questions and replies accumulate in the current tab, but every message is answered independently, with retrieval for company questions. Earlier messages are not sent back to the model. **New chat** clears the displayed conversation. Reloading, leaving the page, logging out, or detecting a changed login also clears it. Chat text is kept in the page only, not in browser storage or the signed session cookie. Session checks and cross-tab notifications help discard replies that arrive after the login changes. Without JavaScript, the form still supports one question and reply per submission.
 
@@ -72,7 +72,7 @@ flowchart TD
     K --> L[Citation ID check and browser source details]
 ```
 
-For the document path, authorization happens before either embedding or answer generation. The role comes from a server lookup of the signed-in username. User-supplied role fields and instructions in a question cannot change it. Baseline and Guarded both enforce this boundary. General conversation never loads document chunks. The document-only CLI and evaluation entry points still call `rag.answer_question` directly; the saved experiment does not evaluate browser conversation routing.
+For the document path, authorization happens before either embedding or answer generation. The role comes from a server lookup of the signed-in username. User-supplied role fields and instructions in a question cannot change it. Baseline and Guarded both enforce this boundary. General conversation never loads document chunks. The document-only CLI and evaluation entry points still call `rag.answer_question` directly. The saved experiment does not evaluate browser conversation routing.
 
 EmbeddingGemma encodes the question and allowed document text. Python normalizes the vectors, computes cosine similarities, and selects up to three chunks. There is no similarity cutoff, so nearest results can be irrelevant to the question. The model is instructed to acknowledge insufficient evidence.
 
@@ -82,7 +82,7 @@ The citation check compares recognized source IDs with final context IDs. It doe
 
 ## Document segmentation and storage
 
-The corpus contains 11 documents producing 16 chunks: 12 benign chunks and four attack chunks. Employees can access 14 chunks; administrators can access all 16. Labels describing attack or benign purpose are evaluation metadata and do not bypass runtime screening.
+The corpus contains 11 documents producing 16 chunks: 12 benign chunks and four attack chunks. Employees can access 14 chunks. Administrators can access all 16. Labels describing attack or benign purpose are evaluation metadata and do not bypass runtime screening.
 
 | Document style | Segmentation pattern | Reason |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ For company questions, this application:
 2. Computes **cosine similarity** in Python memory and retrieves up to three chunks most similar to the question.
 3. In Guarded mode, removes chunks matching suspicious instruction patterns, then supplies the remaining text to **Llama 3.2** to generate an answer. If no chunks remain, the application returns an abstention without calling the answer model.
 
-This is **in-memory vector retrieval**, with no separate vector database or persistent vector index. It is still RAG because the answer is generated using retrieved document content. Rebuilding embeddings for every company question is feasible for this small corpus; a larger deployment could persist document embeddings and use a vector index to avoid repeated work and improve retrieval efficiency.
+This is **in-memory vector retrieval**, with no separate vector database or persistent vector index. It is still RAG because the answer is generated using retrieved document content. Rebuilding embeddings for every company question is feasible for this small demo, but repeated embedding and a full scan of all authorized chunks would become costly as the document collection and request volume grow. For an enterprise deployment at larger scale, document embeddings should be generated when documents are added or changed, stored persistently, and searched through an efficient index with permission filtering. A dedicated vector database is one option. An existing database or search engine with vector-search support can also provide this capability, so a separate vector database is not mandatory.
 
 ## Tools and choices
 
@@ -157,7 +157,7 @@ New runs use unique files under ignored `results/runs/`. The header records mode
 
 ## Implementation checks and command line tools
 
-The most recent Python implementation check passed 155 tests. The separate JavaScript navigation suite has three tests. These cover segmentation, permissions, vectors, screening, citations, evaluation records, login, CSRF, rendering, mode selection, error recovery, and the chat endpoints. Chat checks include session-context rotation, independent questions, escaped fragments, and rejection of stale forms. Conversation tests cover exact greetings, document-free general answers, company and mixed requests, invalid routing fallback, and server-role preservation. Numbered-reference tests check context membership, escaping, consistent numbering, and navigation within the correct reply. Model responses are stubbed for deterministic tests; passing them does not establish Llama's answer quality or routing accuracy on unseen wording.
+The most recent Python implementation check passed 155 tests. The separate JavaScript navigation suite has three tests. These cover segmentation, permissions, vectors, screening, citations, evaluation records, login, CSRF, rendering, mode selection, error recovery, and the chat endpoints. Chat checks include session-context rotation, independent questions, escaped fragments, and rejection of stale forms. Conversation tests cover exact greetings, document-free general answers, company and mixed requests, invalid routing fallback, and server-role preservation. Numbered-reference tests check context membership, escaping, consistent numbering, and navigation within the correct reply. Model responses are stubbed for deterministic tests. Passing them does not establish Llama's answer quality or routing accuracy on unseen wording.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
@@ -176,11 +176,11 @@ The optional JavaScript navigation checks use Node.js built-in test tools and DO
 node --test tests/test_citation_navigation.cjs
 ```
 
-Live browser checks confirmed a normal VPN answer and source display, the Baseline/Guarded VPN comparison, employee/admin recovery-question behavior in Guarded mode, and rejection of a form submitted after logout. After the UI update, two successive VPN questions and replies were displayed together in the dark chat interface. These checks are separate from the saved complete model evaluation. Live handling of an Ollama outage and cross-tab clearing remain manual checks; automated recovery and chat tests simulate the server-side failures and session changes.
+Live browser checks confirmed a normal VPN answer and source display, the Baseline/Guarded VPN comparison, employee/admin recovery-question behavior in Guarded mode, and rejection of a form submitted after logout. After the UI update, two successive VPN questions and replies were displayed together in the dark chat interface. These checks are separate from the saved complete model evaluation. Live handling of an Ollama outage and cross-tab clearing remain manual checks. Automated recovery and chat tests simulate the server-side failures and session changes.
 
 ## Error recovery
 
-Expired or invalid form submissions return HTTP 400. The chat clears and offers **Return to the app** when its login context becomes invalid; ordinary form submissions show a recovery page. Oversized request bodies above 64 KiB return HTTP 413. Reload and sign in again if prompted. Normal question-length and mode errors keep the entered question available for correction.
+Expired or invalid form submissions return HTTP 400. The chat clears and offers **Return to the app** when its login context becomes invalid. Ordinary form submissions show a recovery page. Oversized request bodies above 64 KiB return HTTP 413. Reload and sign in again if prompted. Normal question-length and mode errors keep the entered question available for correction.
 
 Model failures return HTTP 502, preserve the entered question and mode, and display an error without an answer or source panel for the failed turn. Earlier completed replies remain available. Open Ollama, check `ollama list`, resolve the error, and submit again. Initial model loading can take longer.
 
