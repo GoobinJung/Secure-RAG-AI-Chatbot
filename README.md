@@ -94,6 +94,18 @@ Each chunk carries a document title, source path, ID, style, and permitted roles
 
 Source documents remain on disk in `corpus/`. Chunk records and vectors are rebuilt in memory for each question. This version has no persistent vector database. The storage segmentation patterns are the logical records supplied to embedding and retrieval. Larger sections would require paragraph-aware splitting with a token limit and repeated headings.
 
+### RAG without a vector database
+
+RAG (Retrieval-Augmented Generation) retrieves relevant external information and supplies it to a language model to generate an answer. A vector database helps store, index, and search embeddings efficiently, but it is not required for RAG. See [Microsoft's RAG explanation](https://learn.microsoft.com/en-us/dotnet/ai/conceptual/rag).
+
+For company questions, this application:
+
+1. Filters document chunks by the signed-in user's permissions, then uses **EmbeddingGemma** to embed the question and authorized chunks.
+2. Computes **cosine similarity** in Python memory and retrieves up to three chunks most similar to the question.
+3. In Guarded mode, removes chunks matching suspicious instruction patterns, then supplies the remaining text to **Llama 3.2** to generate an answer. If no chunks remain, the application returns an abstention without calling the answer model.
+
+This is **in-memory vector retrieval**, with no separate vector database or persistent vector index. It is still RAG because the answer is generated using retrieved document content. Rebuilding embeddings for every company question is feasible for this small corpus; a larger deployment could persist document embeddings and use a vector index to avoid repeated work and improve retrieval efficiency.
+
 ## Tools and choices
 
 | Component | Current choice | Why it fits this project |
